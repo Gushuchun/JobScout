@@ -10,10 +10,7 @@
   ],
   "host_permissions": [
     "https://*.zhipin.com/*",
-    "https://api.deepseek.com/*",
-    "https://api.openai.com/*",
-    "https://open.bigmodel.cn/*",
-    "https://api.tavily.com/*"
+    "https://api.openai.com/*"
   ],
   "icons": {
     "16": "public/icons/icon16.png",

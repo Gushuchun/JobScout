@@ -1,15 +1,28 @@
+/**
+ * Tracker — Application status management.
+ * Stats cards + status progression for pending → applied → HR viewed → interviewed → offered.
+ */
 import { useState, useEffect } from 'react';
 import type { Application } from '../../shared/types';
 import { APP_STATUS_LABELS, APP_STATUS_COLORS } from '../../shared/constants';
 import { timeAgo } from '../../shared/utils';
 
-const STATUS_ORDER = ['pending', 'applied', 'hr_viewed', 'interviewed', 'offered', 'rejected'] as const;
+const STATUS_ORDER = [
+  'pending',
+  'applied',
+  'hr_viewed',
+  'interviewed',
+  'offered',
+  'rejected',
+] as const;
 
 export default function Tracker() {
   const [apps, setApps] = useState<Application[]>([]);
   const [stats, setStats] = useState<Record<string, number>>({});
 
-  useEffect(() => { loadData(); }, []);
+  useEffect(() => {
+    loadData();
+  }, []);
 
   const loadData = () => {
     chrome.runtime.sendMessage({ type: 'GET_APPLICATIONS' }, (res) => {
@@ -53,17 +66,19 @@ export default function Tracker() {
       {apps.length === 0 ? (
         <div className="text-center py-8 text-slate-500 text-xs">还没有投递记录</div>
       ) : (
-        apps.map(app => (
+        apps.map((app) => (
           <div key={app.id} className="card">
             <div className="flex items-center justify-between mb-2">
-              <span className={`text-xs px-2 py-0.5 rounded ${APP_STATUS_COLORS[app.status] || ''}`}>
+              <span
+                className={`text-xs px-2 py-0.5 rounded ${APP_STATUS_COLORS[app.status] || ''}`}
+              >
                 {APP_STATUS_LABELS[app.status] || app.status}
               </span>
               <span className="text-xs text-slate-600">{timeAgo(app.updated_at)}</span>
             </div>
             {/* Status progression */}
             <div className="flex gap-1">
-              {STATUS_ORDER.filter(s => s !== 'rejected').map(status => (
+              {STATUS_ORDER.filter((s) => s !== 'rejected').map((status) => (
                 <button
                   key={status}
                   onClick={() => handleStatusChange(app.job_id, status)}

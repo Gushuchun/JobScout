@@ -4,9 +4,12 @@
 
 import type { ExtractedJob } from '../../shared/types';
 
-export function injectAnalyzeButtons(jobs: ExtractedJob[], onAnalyze: (job: ExtractedJob) => void): void {
+export function injectAnalyzeButtons(
+  jobs: ExtractedJob[],
+  onAnalyze: (job: ExtractedJob) => void,
+): void {
   const cards = document.querySelectorAll('[data-jobid], [data-itemid]');
-  cards.forEach(card => {
+  cards.forEach((card) => {
     const el = card as HTMLElement;
     let jobId = '';
     for (const attr of ['data-jobid', 'data-itemid']) {
@@ -14,7 +17,7 @@ export function injectAnalyzeButtons(jobs: ExtractedJob[], onAnalyze: (job: Extr
       if (jobId) break;
     }
 
-    const job = jobs.find(j => j.job_id_on_platform === jobId);
+    const job = jobs.find((j) => j.job_id_on_platform === jobId);
     if (!job) return;
 
     // Check if button already exists
@@ -52,7 +55,8 @@ export function injectAnalyzeButtons(jobs: ExtractedJob[], onAnalyze: (job: Extr
     });
 
     // Insert after title or in action area
-    const titleArea = el.querySelector('[class*="job-name"]') || el.querySelector('[class*="job-title"]');
+    const titleArea =
+      el.querySelector('[class*="job-name"]') || el.querySelector('[class*="job-title"]');
     if (titleArea) {
       titleArea.appendChild(btn);
     }

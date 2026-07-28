@@ -14,7 +14,7 @@ export function injectMatchBadges(results: MatchResult[], jobIds: string[]): voi
 
   // Find all job cards on page
   const cards = document.querySelectorAll('[data-jobid], [data-itemid], [data-id]');
-  cards.forEach(card => {
+  cards.forEach((card) => {
     const el = card as HTMLElement;
     let jobId = '';
     for (const attr of ['data-jobid', 'data-itemid', 'data-id']) {
@@ -128,5 +128,5 @@ function showTooltip(badge: HTMLElement, match: MatchResult): void {
 }
 
 export function removeMatchBadges(): void {
-  document.querySelectorAll('.ajm-match-badge, .ajm-match-tooltip').forEach(el => el.remove());
+  document.querySelectorAll('.ajm-match-badge, .ajm-match-tooltip').forEach((el) => el.remove());
 }

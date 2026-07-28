@@ -17,6 +17,20 @@ interface LLMResponse {
   }[];
 }
 
+/**
+ * Sends a non-streaming chat completion request to an OpenAI-compatible LLM API.
+ *
+ * Builds the request body from the provided configuration, messages, and optional tool
+ * definitions, sends a non-streaming POST request, and parses the response. On success,
+ * the returned object contains the assistant's text content and, if the model elected
+ * to invoke tools, parsed tool-call metadata.
+ *
+ * @param config  - LLM provider configuration including base URL, API key, model name, and temperature.
+ * @param messages - The conversation history to send to the model.
+ * @param tools   - Optional array of tool (function) definitions the model may call.
+ * @returns A promise that resolves to an {@link LLMResponse} with the assistant's content and any tool calls.
+ * @throws {Error} If the HTTP request fails (non-2xx status) — the error message includes the status code and response body.
+ */
 export async function callLLM(
   config: LLMConfig,
   messages: ChatMessage[],
@@ -24,7 +38,7 @@ export async function callLLM(
 ): Promise<LLMResponse> {
   const body: Record<string, unknown> = {
     model: config.model,
-    messages: messages.map(m => ({
+    messages: messages.map((m) => ({
       role: m.role,
       content: m.content,
       ...(m.tool_call_id ? { tool_call_id: m.tool_call_id } : {}),
@@ -34,7 +48,7 @@ export async function callLLM(
   };
 
   if (tools && tools.length > 0) {
-    body.tools = tools.map(t => ({
+    body.tools = tools.map((t) => ({
       type: 'function',
       function: {
         name: t.name,
@@ -48,7 +62,7 @@ export async function callLLM(
   const resp = await fetch(config.baseUrl, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${config.apiKey}`,
+      Authorization: `Bearer ${config.apiKey}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
@@ -80,17 +94,49 @@ export async function callLLM(
 
 // ---- Streaming Call (SSE) ----
 
+/**
+ * A single event emitted during an LLM streaming (SSE) response.
+ *
+ * The {@link callLLMStream} generator yields one event per meaningful chunk of data
+ * received from the API, mirroring the OpenAI / DeepSeek streaming protocol.
+ * - `token` — a text content delta from the assistant.
+ * - `reasoning` — DeepSeek-style reasoning (thinking) tokens.
+ * - `tool_call` — a complete accumulated tool call ready to execute.
+ * - `done` — the stream finished successfully.
+ * - `error` — the stream terminated with an error.
+ */
 export interface StreamEvent {
+  /** The kind of stream event. */
   type: 'token' | 'reasoning' | 'tool_call' | 'done' | 'error';
+  /** Text content associated with `token` or `reasoning` events. */
   content?: string;
+  /** Tool-call metadata for `tool_call` events. `arguments` is the accumulated JSON string. */
   toolCall?: {
+    /** Unique identifier for the tool call. */
     id: string;
+    /** Function (tool) name. */
     name: string;
-    arguments: string; // accumulated JSON string
+    /** Accumulated JSON string of the call's arguments. */
+    arguments: string;
   };
+  /** Error message for `error` events. */
   error?: string;
 }
 
+/**
+ * Streams a chat completion from an OpenAI-compatible LLM API using Server-Sent Events (SSE).
+ *
+ * Sends a streaming-enabled POST request with the given messages and optional tool
+ * definitions, then reads the response body chunk by chunk. Each parsed chunk is yielded
+ * as a {@link StreamEvent} so callers can process tokens, reasoning content, and tool
+ * calls in real time. Tool calls are accumulated across chunks and yielded once complete.
+ *
+ * @param config   - LLM provider configuration including base URL, API key, model name, and temperature.
+ * @param messages - The conversation history to send to the model.
+ * @param tools    - Optional array of tool (function) definitions the model may call.
+ * @yields {@link StreamEvent} objects for each token, reasoning segment, tool call, or terminal
+ *   event (`done` / `error`). The final event is always either `done` or `error`.
+ */
 export async function* callLLMStream(
   config: LLMConfig,
   messages: ChatMessage[],
@@ -98,7 +144,7 @@ export async function* callLLMStream(
 ): AsyncGenerator<StreamEvent> {
   const body: Record<string, unknown> = {
     model: config.model,
-    messages: messages.map(m => ({
+    messages: messages.map((m) => ({
       role: m.role,
       content: m.content,
       ...(m.tool_call_id ? { tool_call_id: m.tool_call_id } : {}),
@@ -108,7 +154,7 @@ export async function* callLLMStream(
   };
 
   if (tools && tools.length > 0) {
-    body.tools = tools.map(t => ({
+    body.tools = tools.map((t) => ({
       type: 'function',
       function: {
         name: t.name,
@@ -122,7 +168,7 @@ export async function* callLLMStream(
   const resp = await fetch(config.baseUrl, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${config.apiKey}`,
+      Authorization: `Bearer ${config.apiKey}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),

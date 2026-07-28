@@ -4,7 +4,6 @@
 // ============================================================
 
 import type { AgentConfig } from '../agent-engine/engine';
-import { marketValueTool } from '../tools/market-value';
 
 const SYSTEM_PROMPT = `你是一位资深职业顾问和 HR 专家。请仔细分析以下简历，用 Markdown 格式给出一份全面的简历评估报告。
 
@@ -47,8 +46,8 @@ export const resumeAnalyzerConfig: AgentConfig = {
   name: 'resume_analyzer',
   systemPrompt: SYSTEM_PROMPT,
   userPromptTemplate: USER_PROMPT_TEMPLATE,
-  tools: [marketValueTool],
+  tools: [],
   temperature: 0.5,
-  maxToolIterations: 1,
+  maxToolIterations: 0,
   streaming: true,
 };

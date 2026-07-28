@@ -26,7 +26,7 @@ export function parseSalary(text?: string): { min?: number; max?: number; months
 
 export function formatSalary(min?: number, max?: number, months?: number): string {
   if (!min && !max) return '薪资面议';
-  const mk = (n?: number) => n ? `${Math.round(n / 1000)}K` : '?';
+  const mk = (n?: number) => (n ? `${Math.round(n / 1000)}K` : '?');
   let s = `${mk(min)}-${mk(max)}`;
   if (months && months !== 12) s += `·${months}薪`;
   return s;

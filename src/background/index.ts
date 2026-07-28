@@ -2,9 +2,20 @@
 // Background Service Worker — Message Router + Orchestrator
 // ============================================================
 
-import type { ContentMessage, UIMessage, BackgroundMessage, BackgroundUIResponse } from '../shared/messages';
-import type { LLMConfig, ExtractedJob, Job, MatchResult, Preference, AnalysisChunk } from '../shared/types';
-import { LLM_PROVIDERS } from '../shared/constants';
+import type {
+  ContentMessage,
+  UIMessage,
+  BackgroundMessage,
+  BackgroundUIResponse,
+} from '../shared/messages';
+import type {
+  LLMConfig,
+  ExtractedJob,
+  Job,
+  MatchResult,
+  Preference,
+  AnalysisChunk,
+} from '../shared/types';
 import { fillTemplate } from '../shared/utils';
 
 // DB
@@ -18,14 +29,8 @@ import { runAgent, runAgentStream, type AgentConfig } from './agent-engine/engin
 import { resumeAnalyzerConfig } from './agents/resume-analyzer';
 import { jobMatcherConfig } from './agents/job-matcher';
 import { coarseFilterConfig } from './agents/coarse-filter';
-import { setTavilyApiKey } from './tools/search-company';
 
 // ---- Init ----
-
-// Load Tavily key from storage
-chrome.storage.local.get('tavily_api_key').then(r => {
-  if (r.tavily_api_key) setTavilyApiKey(r.tavily_api_key);
-});
 
 // ---- LLM Config Helpers ----
 
@@ -36,13 +41,17 @@ async function getLLMConfig(): Promise<LLMConfig | null> {
 
 // ---- Message Router ----
 
-chrome.runtime.onMessage.addListener((message: ContentMessage | UIMessage, sender, sendResponse) => {
-  // Route by message type
-  handleMessage(message, sender).then(sendResponse).catch(err => {
-    sendResponse({ type: 'ERROR', detail: err.message } as BackgroundUIResponse);
-  });
-  return true; // keep channel open for async response
-});
+chrome.runtime.onMessage.addListener(
+  (message: ContentMessage | UIMessage, sender, sendResponse) => {
+    // Route by message type
+    handleMessage(message, sender)
+      .then(sendResponse)
+      .catch((err) => {
+        sendResponse({ type: 'ERROR', detail: err.message } as BackgroundUIResponse);
+      });
+    return true; // keep channel open for async response
+  },
+);
 
 // ---- Long-lived connections (SSE streaming) ----
 
@@ -142,13 +151,20 @@ async function handleAnalyzePage(resumeId: number, prefId: number): Promise<Back
     if (!resume) return { type: 'MATCH_ERROR', error: 'Resume not found' };
 
     // Build job list for filter
-    const jobListStr = extractedJobs.map((j, i) =>
-      `[${i}] ${j.job_title} @ ${j.company_name}\n    ${(j.job_description || '').slice(0, 200)}\n    ${j.experience_required || ''}`
-    ).join('\n');
+    const jobListStr = extractedJobs
+      .map(
+        (j, i) =>
+          `[${i}] ${j.job_title} @ ${j.company_name}\n    ${(j.job_description || '').slice(0, 200)}\n    ${j.experience_required || ''}`,
+      )
+      .join('\n');
 
     const filterResult = await runAgent(
       coarseFilterConfig,
-      { resume_text: resume.raw_text || resume.analysis_text, job_count: extractedJobs.length, job_list: jobListStr },
+      {
+        resume_text: resume.raw_text || resume.analysis_text,
+        job_count: extractedJobs.length,
+        job_list: jobListStr,
+      },
       llmConfig!,
     );
 
@@ -185,8 +201,13 @@ async function handleAnalyzePage(resumeId: number, prefId: number): Promise<Back
 
         const match: MatchResult = JSON.parse(matchJson);
         if (!match.match_score) {
-          match.match_score = match.skill_match + match.experience_match + match.responsibility_match +
-            match.education_match + match.city_commute + match.salary_match;
+          match.match_score =
+            match.skill_match +
+            match.experience_match +
+            match.responsibility_match +
+            match.education_match +
+            match.city_commute +
+            match.salary_match;
         }
 
         results.push(match);
@@ -239,14 +260,17 @@ async function handleAnalyzePage(resumeId: number, prefId: number): Promise<Back
     return {
       type: 'MATCH_RESULTS',
       results,
-      jobIds: matchedJobs.map(j => j.job_id_on_platform),
+      jobIds: matchedJobs.map((j) => j.job_id_on_platform),
     };
   } catch (err: any) {
     return { type: 'MATCH_ERROR', error: err.message };
   }
 }
 
-async function handleAnalyzeSingle(job: ExtractedJob, resumeId: number): Promise<BackgroundMessage> {
+async function handleAnalyzeSingle(
+  job: ExtractedJob,
+  resumeId: number,
+): Promise<BackgroundMessage> {
   try {
     const llmConfig = await getLLMConfig();
     if (!llmConfig) return { type: 'MATCH_ERROR', error: 'No LLM configured' };
@@ -271,8 +295,13 @@ async function handleAnalyzeSingle(job: ExtractedJob, resumeId: number): Promise
 
     const match: MatchResult = JSON.parse(matchJson);
     if (!match.match_score) {
-      match.match_score = match.skill_match + match.experience_match + match.responsibility_match +
-        match.education_match + match.city_commute + match.salary_match;
+      match.match_score =
+        match.skill_match +
+        match.experience_match +
+        match.responsibility_match +
+        match.education_match +
+        match.city_commute +
+        match.salary_match;
     }
 
     return { type: 'SINGLE_MATCH_RESULT', result: match, jobIdOnPlatform: job.job_id_on_platform };
@@ -306,7 +335,12 @@ async function handleGetJobMatch(jobIdOnPlatform: string): Promise<BackgroundMes
 // Popup UI Handlers
 // ============================================================
 
-async function handleUploadResume(name: string, fileData: ArrayBuffer, fileName: string, fileType: string): Promise<BackgroundUIResponse> {
+async function handleUploadResume(
+  name: string,
+  fileData: ArrayBuffer,
+  fileName: string,
+  fileType: string,
+): Promise<BackgroundUIResponse> {
   try {
     let rawText = '';
 
@@ -330,7 +364,20 @@ async function handleUploadResume(name: string, fileData: ArrayBuffer, fileName:
       updated_at: Date.now(),
     });
 
-    return { type: 'RESUME_DETAIL', resume: { id, name, original_filename: fileName, file_type: fileType as any, file_data: new Blob([fileData]), raw_text: rawText, analysis_text: '', created_at: Date.now(), updated_at: Date.now() } };
+    return {
+      type: 'RESUME_DETAIL',
+      resume: {
+        id,
+        name,
+        original_filename: fileName,
+        file_type: fileType as any,
+        file_data: new Blob([fileData]),
+        raw_text: rawText,
+        analysis_text: '',
+        created_at: Date.now(),
+        updated_at: Date.now(),
+      },
+    };
   } catch (err: any) {
     return { type: 'ERROR', detail: err.message };
   }
@@ -340,7 +387,10 @@ async function handleStreamAnalysis(port: chrome.runtime.Port, resumeId: number)
   try {
     const llmConfig = await getLLMConfig();
     if (!llmConfig) {
-      port.postMessage({ type: 'ERROR', detail: 'No LLM configured. Please configure in Settings.' });
+      port.postMessage({
+        type: 'ERROR',
+        detail: 'No LLM configured. Please configure in Settings.',
+      });
       return;
     }
 
@@ -359,17 +409,30 @@ async function handleStreamAnalysis(port: chrome.runtime.Port, resumeId: number)
     )) {
       if (event.type === 'token') {
         fullContent += event.content || '';
-        port.postMessage({ type: 'ANALYSIS_STREAM', chunk: { type: 'token', content: event.content } } as BackgroundUIResponse);
+        port.postMessage({
+          type: 'ANALYSIS_STREAM',
+          chunk: { type: 'token', content: event.content },
+        } as BackgroundUIResponse);
       } else if (event.type === 'reasoning') {
-        port.postMessage({ type: 'ANALYSIS_STREAM', chunk: { type: 'reasoning', content: event.content } } as BackgroundUIResponse);
+        port.postMessage({
+          type: 'ANALYSIS_STREAM',
+          chunk: { type: 'reasoning', content: event.content },
+        } as BackgroundUIResponse);
       } else if (event.type === 'tool_call') {
-        port.postMessage({ type: 'ANALYSIS_STREAM', chunk: { type: 'tool', toolName: event.toolCall?.name } } as BackgroundUIResponse);
+        port.postMessage({
+          type: 'ANALYSIS_STREAM',
+          chunk: { type: 'tool', toolName: event.toolCall?.name },
+        } as BackgroundUIResponse);
       } else if (event.type === 'error') {
         port.postMessage({ type: 'ERROR', detail: event.error || 'Unknown error' });
         return;
       } else if (event.type === 'done') {
         await ResumeDB.updateResumeAnalysis(resumeId, fullContent);
-        port.postMessage({ type: 'ANALYSIS_COMPLETE', resumeId, analysisText: fullContent } as BackgroundUIResponse);
+        port.postMessage({
+          type: 'ANALYSIS_COMPLETE',
+          resumeId,
+          analysisText: fullContent,
+        } as BackgroundUIResponse);
         return;
       }
     }
@@ -421,12 +484,8 @@ async function handleGetMatch(id: number): Promise<BackgroundUIResponse> {
 }
 
 async function handleSaveLLMConfig(config: LLMConfig): Promise<BackgroundUIResponse> {
-  const provider = LLM_PROVIDERS[config.provider];
   await chrome.storage.local.set({
-    llm_config: {
-      ...config,
-      baseUrl: config.baseUrl || provider.baseUrl,
-    },
+    llm_config: config,
   });
   return { type: 'LLM_CONFIG_SAVED', ok: true };
 }
@@ -441,7 +500,7 @@ async function handleTestLLM(config: LLMConfig): Promise<BackgroundUIResponse> {
     const resp = await fetch(config.baseUrl, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${config.apiKey}`,
+        Authorization: `Bearer ${config.apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -480,7 +539,7 @@ async function handleUpdateTracker(appId: number, status: string): Promise<Backg
   if (status === 'rejected') updates.rejected_at = now;
 
   const id = await TrackerDB.upsertApplication(
-    app ? { ...app, ...updates } : { ...updates, created_at: now } as any
+    app ? { ...app, ...updates } : ({ ...updates, created_at: now } as any),
   );
   return { type: 'TRACKER_UPDATED', application: { ...updates, id } as any };
 }

@@ -4,26 +4,8 @@
 
 // ---- LLM Provider Defaults ----
 
-export const LLM_PROVIDERS = {
-  deepseek: {
-    name: 'DeepSeek',
-    baseUrl: 'https://api.deepseek.com/v1/chat/completions',
-    models: ['deepseek-chat', 'deepseek-reasoner'],
-    defaultModel: 'deepseek-chat',
-  },
-  openai: {
-    name: 'OpenAI',
-    baseUrl: 'https://api.openai.com/v1/chat/completions',
-    models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo'],
-    defaultModel: 'gpt-4o-mini',
-  },
-  zhipu: {
-    name: '智谱 GLM',
-    baseUrl: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
-    models: ['glm-4-flash', 'glm-4', 'glm-4-plus'],
-    defaultModel: 'glm-4-flash',
-  },
-} as const;
+/** Placeholder URL shown when no provider is configured. Supports any OpenAI-compatible API. */
+export const DEFAULT_BASE_URL = 'https://api.openai.com/v1/chat/completions';
 
 // ---- IndexedDB ----
 
@@ -48,68 +30,27 @@ export const BOSS_SELECTORS = {
     // Each card's unique ID attribute
     jobCardId: ['data-jobid', 'data-itemid', 'data-id'],
     // Job title
-    jobTitle: [
-      '.job-name > span',
-      '.job-title',
-      '[class*="job-name"] span',
-    ],
+    jobTitle: ['.job-name > span', '.job-title', '[class*="job-name"] span'],
     // Salary (colored red)
-    salary: [
-      '.salary',
-      '.red',
-      '[class*="salary"]',
-    ],
+    salary: ['.salary', '.red', '[class*="salary"]'],
     // Company name
-    companyName: [
-      '.company-name > a',
-      '[class*="company-name"] a',
-      'h3 a[href*="/company/"]',
-    ],
+    companyName: ['.company-name > a', '[class*="company-name"] a', 'h3 a[href*="/company/"]'],
     // Company tags (size, industry, etc.)
-    companyTags: [
-      '.company-tags span',
-      '[class*="company-tag"]',
-    ],
+    companyTags: ['.company-tags span', '[class*="company-tag"]'],
     // City, experience, education info
-    jobInfo: [
-      '.job-info > span',
-      '[class*="job-info"] span',
-    ],
+    jobInfo: ['.job-info > span', '[class*="job-info"] span'],
     // Tags (skills, etc.)
-    tags: [
-      '.tag-list > li',
-      '.tag-item',
-      '[class*="tag-item"]',
-    ],
+    tags: ['.tag-list > li', '.tag-item', '[class*="tag-item"]'],
     // Benefits / perks
-    benefits: [
-      '.info-desc .tag',
-      '.job-tag-box span',
-      '[class*="benefit"]',
-    ],
+    benefits: ['.info-desc .tag', '.job-tag-box span', '[class*="benefit"]'],
     // HR info
-    hrName: [
-      '.info-public .name',
-      '[class*="publisher-name"]',
-    ],
-    hrTitle: [
-      '.info-public .title',
-      '[class*="publisher-title"]',
-    ],
-    hrLastActive: [
-      '.info-public .time',
-      '[class*="publisher-time"]',
-    ],
+    hrName: ['.info-public .name', '[class*="publisher-name"]'],
+    hrTitle: ['.info-public .title', '[class*="publisher-title"]'],
+    hrLastActive: ['.info-public .time', '[class*="publisher-time"]'],
     // Post date
-    postDate: [
-      '.job-time',
-      '[class*="publish-time"]',
-    ],
+    postDate: ['.job-time', '[class*="publish-time"]'],
     // Job link
-    jobLink: [
-      'a[href*="job_detail"]',
-      '[class*="job-name"] a',
-    ],
+    jobLink: ['a[href*="job_detail"]', '[class*="job-name"] a'],
   },
 
   // Job detail page: zhipin.com/job_detail/*
@@ -120,39 +61,17 @@ export const BOSS_SELECTORS = {
       '[class*="job-sec"] .text',
       '[class*="detail-content"]',
     ],
-    companySection: [
-      '.company-info',
-      '[class*="company-info"]',
-    ],
-    companySize: [
-      '.company-info li:first-child',
-      '[class*="company-scale"]',
-    ],
-    companyIndustry: [
-      '.company-info li:nth-child(2)',
-      '[class*="company-industry"]',
-    ],
-    jobTitle: [
-      '.name h1',
-      '.job-name',
-      '[class*="info-primary"] h1',
-    ],
-    salary: [
-      '.name .salary',
-      '.salary',
-    ],
-    benefits: [
-      '.job-tag .tag',
-      '[class*="benefit-tag"]',
-    ],
+    companySection: ['.company-info', '[class*="company-info"]'],
+    companySize: ['.company-info li:first-child', '[class*="company-scale"]'],
+    companyIndustry: ['.company-info li:nth-child(2)', '[class*="company-industry"]'],
+    jobTitle: ['.name h1', '.job-name', '[class*="info-primary"] h1'],
+    salary: ['.name .salary', '.salary'],
+    benefits: ['.job-tag .tag', '[class*="benefit-tag"]'],
   },
 
   // Chat page: zhipin.com/web/geek/chat*
   chat: {
-    statusIndicator: [
-      '[class*="status"]',
-      '[class*="apply-status"]',
-    ],
+    statusIndicator: ['[class*="status"]', '[class*="apply-status"]'],
   },
 };
 

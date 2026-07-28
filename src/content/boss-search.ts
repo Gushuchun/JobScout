@@ -16,7 +16,7 @@ export function extractJobCards(): ExtractedJob[] {
   for (const sel of BOSS_SELECTORS.search.jobList) {
     const cards = document.querySelectorAll(sel);
     if (cards.length > 0) {
-      cards.forEach(card => {
+      cards.forEach((card) => {
         const job = extractSingleCard(card as HTMLElement);
         if (job && job.job_id_on_platform) jobs.push(job);
       });
@@ -60,18 +60,22 @@ function extractSingleCard(card: HTMLElement): ExtractedJob | null {
 
     // Parse job info tags (city, experience, education)
     const infoEls = card.querySelectorAll(BOSS_SELECTORS.search.jobInfo[0]);
-    const infoTexts = Array.from(infoEls).map(el => el.textContent?.trim() || '');
+    const infoTexts = Array.from(infoEls).map((el) => el.textContent?.trim() || '');
     const city = infoTexts[0] || '';
     const experience = infoTexts[1] || '';
     const education = infoTexts.length > 2 ? infoTexts[2] : '';
 
     // Benefits
     const benefitEls = card.querySelectorAll(BOSS_SELECTORS.search.benefits[0]);
-    const benefits = Array.from(benefitEls).map(el => el.textContent?.trim() || '').filter(Boolean);
+    const benefits = Array.from(benefitEls)
+      .map((el) => el.textContent?.trim() || '')
+      .filter(Boolean);
 
     // Tags
     const tagEls = card.querySelectorAll(BOSS_SELECTORS.search.tags[0]);
-    const tags = Array.from(tagEls).map(el => el.textContent?.trim() || '').filter(Boolean);
+    const tags = Array.from(tagEls)
+      .map((el) => el.textContent?.trim() || '')
+      .filter(Boolean);
 
     return {
       platform: 'boss',

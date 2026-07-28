@@ -4,13 +4,10 @@
 // ============================================================
 
 import type { AgentConfig } from '../agent-engine/engine';
-import { searchCompanyTool } from '../tools/search-company';
 
 const SYSTEM_PROMPT = `You are a senior technical recruiter. Evaluate whether a candidate should apply to a specific job.
 
-You have a 'search_company' tool. Use it when evaluating value-tier jobs to research the company.
-
-Workflow: 1. Judge fit → 2. Decide tier (value/practice) → 3. Search company if value → 4. Score.`;
+Workflow: 1. Judge fit → 2. Decide tier (value/practice) → 3. Score.`;
 
 const MATCH_TEMPLATE = `=== RESUME ANALYSIS ===
 {analysis_text}
@@ -23,7 +20,7 @@ Salary: {salary_min}K - {salary_max}K
 Experience Required: {experience_required}
 Description: {job_description}
 
-Judge tier (value or practice), search company if value, then produce final report.`;
+Judge tier (value or practice), then produce final report.`;
 
 const FINAL_REPORT_PROMPT = `Produce final evaluation as JSON:
 {
@@ -47,8 +44,8 @@ export const jobMatcherConfig: AgentConfig = {
   name: 'job_matcher',
   systemPrompt: FULL_SYSTEM_PROMPT,
   userPromptTemplate: MATCH_TEMPLATE,
-  tools: [searchCompanyTool],
+  tools: [],
   temperature: 0.3,
-  maxToolIterations: 2,
+  maxToolIterations: 0,
   streaming: false,
 };

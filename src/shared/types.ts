@@ -5,10 +5,10 @@
 // ---- LLM / Agent Types ----
 
 export interface LLMConfig {
-  provider: 'deepseek' | 'openai' | 'zhipu';
+  provider: string; // user-defined provider name, e.g. "deepseek", "openai", or custom
   apiKey: string;
-  baseUrl: string;
-  model: string;
+  baseUrl: string; // OpenAI-compatible endpoint
+  model: string; // model name to pass in API request
   temperature: number;
   isActive: boolean;
 }

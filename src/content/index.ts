@@ -55,22 +55,9 @@ function initSearchPage() {
       jobs,
     });
     // Also request page analysis with resume/preference
-    chrome.storage.local.get(['active_resume_id', 'active_preference_id']).then(({ active_resume_id, active_preference_id }) => {
-      if (active_resume_id && active_preference_id) {
-        chrome.runtime.sendMessage({
-          type: 'ANALYZE_PAGE',
-          resumeId: active_resume_id,
-          preferenceId: active_preference_id,
-        });
-      }
-    });
-  });
-
-  // Watch for DOM changes (SPA navigation, new search results)
-  startObserving(() => {
-    injectBatchButton(() => {
-      const jobs = extractJobCards();
-      chrome.storage.local.get(['active_resume_id', 'active_preference_id']).then(({ active_resume_id, active_preference_id }) => {
+    chrome.storage.local
+      .get(['active_resume_id', 'active_preference_id'])
+      .then(({ active_resume_id, active_preference_id }) => {
         if (active_resume_id && active_preference_id) {
           chrome.runtime.sendMessage({
             type: 'ANALYZE_PAGE',
@@ -79,6 +66,23 @@ function initSearchPage() {
           });
         }
       });
+  });
+
+  // Watch for DOM changes (SPA navigation, new search results)
+  startObserving(() => {
+    injectBatchButton(() => {
+      const jobs = extractJobCards();
+      chrome.storage.local
+        .get(['active_resume_id', 'active_preference_id'])
+        .then(({ active_resume_id, active_preference_id }) => {
+          if (active_resume_id && active_preference_id) {
+            chrome.runtime.sendMessage({
+              type: 'ANALYZE_PAGE',
+              resumeId: active_resume_id,
+              preferenceId: active_preference_id,
+            });
+          }
+        });
     });
   });
 }
@@ -99,7 +103,7 @@ function initDetailPage() {
           if (response.type === 'SINGLE_MATCH_RESULT') {
             updateScoreOverlay(response.result);
           }
-        }
+        },
       );
     });
   });
@@ -135,8 +139,8 @@ function updateScoreOverlay(result: any) {
       <div style="background:#1e293b;border-radius:12px;padding:16px;color:#f1f5f9;font-family:Inter,sans-serif;box-shadow:0 4px 24px rgba(0,0,0,0.4);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
           <span style="font-weight:700;font-size:16px;">AI 匹配分析</span>
-          <span style="background:${result.tier==='value'?'#22c55e':'#3b82f6'};padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;">
-            ${result.tier==='value'?'有价值':'练手'}
+          <span style="background:${result.tier === 'value' ? '#22c55e' : '#3b82f6'};padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;">
+            ${result.tier === 'value' ? '有价值' : '练手'}
           </span>
         </div>
         <div style="font-size:28px;font-weight:800;color:#6366f1;margin-bottom:8px;">${result.match_score}分</div>

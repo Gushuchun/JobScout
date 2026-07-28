@@ -2,11 +2,37 @@
   "name": "ai-job-matcher",
   "version": "1.0.0",
   "description": "AI-powered job matching browser extension for BOSS Zhipin",
+  "license": "MIT",
+  "author": "AI Job Matcher Contributors",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Gushuchun/JobScout.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Gushuchun/JobScout.git"
+  },
+  "keywords": [
+    "chrome-extension",
+    "boss-zhipin",
+    "job-matching",
+    "ai",
+    "llm",
+    "resume-analyzer",
+    "react",
+    "typescript"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "format": "prettier --write \"src/**/*.{ts,tsx,json,css}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,json,css}\"",
+    "lint": "tsc --noEmit",
+    "prepare": "husky"
   },
   "dependencies": {
     "idb": "^8.0.0",
@@ -22,14 +48,22 @@
   },
   "devDependencies": {
     "@crxjs/vite-plugin": "^2.0.0-beta.23",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
     "@types/chrome": "^0.0.268",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.19",
+    "fake-indexeddb": "^6.2.5",
+    "husky": "^9.1.7",
+    "jsdom": "^29.1.1",
     "postcss": "^8.4.38",
+    "prettier": "^3.9.6",
     "tailwindcss": "^3.4.4",
     "typescript": "^5.5.2",
-    "vite": "^5.3.1"
+    "vite": "^5.3.1",
+    "vitest": "^4.1.10"
   }
 }

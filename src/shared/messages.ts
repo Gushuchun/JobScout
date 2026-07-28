@@ -2,7 +2,17 @@
 // AI Job Matcher — Message Types (Inter-component communication)
 // ============================================================
 
-import type { ExtractedJob, Preference, LLMConfig, MatchResult, AnalysisChunk, Stats, Job, Resume, Application } from './types';
+import type {
+  ExtractedJob,
+  Preference,
+  LLMConfig,
+  MatchResult,
+  AnalysisChunk,
+  Stats,
+  Job,
+  Resume,
+  Application,
+} from './types';
 
 // ---- Content Script → Background Worker ----
 
@@ -25,7 +35,13 @@ export type BackgroundMessage =
 // ---- Popup / Side Panel → Background Worker ----
 
 export type UIMessage =
-  | { type: 'UPLOAD_RESUME'; name: string; fileData: ArrayBuffer; fileName: string; fileType: string }
+  | {
+      type: 'UPLOAD_RESUME';
+      name: string;
+      fileData: ArrayBuffer;
+      fileName: string;
+      fileType: string;
+    }
   | { type: 'GET_RESUMES' }
   | { type: 'GET_RESUME'; id: number }
   | { type: 'DELETE_RESUME'; id: number }
@@ -33,7 +49,10 @@ export type UIMessage =
   | { type: 'SAVE_PREFERENCE'; pref: Preference }
   | { type: 'GET_PREFERENCES' }
   | { type: 'DELETE_PREFERENCE'; id: number }
-  | { type: 'GET_MATCHES'; filters?: { tier?: string; resumeId?: number; page?: number; pageSize?: number } }
+  | {
+      type: 'GET_MATCHES';
+      filters?: { tier?: string; resumeId?: number; page?: number; pageSize?: number };
+    }
   | { type: 'GET_MATCH'; id: number }
   | { type: 'SAVE_LLM_CONFIG'; config: LLMConfig }
   | { type: 'GET_LLM_CONFIG' }

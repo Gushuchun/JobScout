@@ -20,7 +20,10 @@ export function extractJobDetail(): ExtractedJob | null {
     const findAll = (selectors: string[]) => {
       for (const sel of selectors) {
         const els = document.querySelectorAll(sel);
-        if (els.length > 0) return Array.from(els).map(el => el.textContent?.trim() || '').filter(Boolean);
+        if (els.length > 0)
+          return Array.from(els)
+            .map((el) => el.textContent?.trim() || '')
+            .filter(Boolean);
       }
       return [];
     };
